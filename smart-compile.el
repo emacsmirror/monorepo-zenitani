@@ -1,9 +1,9 @@
 ;;; smart-compile.el --- an interface to `compile' -*- lexical-binding: t -*-
 
-;; Copyright (C) 1998-2025  by Seiji Zenitani
+;; Copyright (C) 1998-2026  by Seiji Zenitani
 
 ;; Author: Seiji Zenitani <zenitani@gmail.com>
-;; Version: 20251229
+;; Version: 20261227
 ;; Keywords: tools, unix
 ;; Created: 1998-12-27
 ;; Compatibility: Emacs 24 or later
@@ -34,13 +34,13 @@
 ;; This package provides `smart-compile' function.
 ;; You can associate a particular file with a particular compile function,
 ;; by editing `smart-compile-alist'.
-;; If you are using a build system such as make or cargo, you can associate its build system file with a
-;; compile function as well, by editing `smart-compile-build-system-alist'.
+;; If you are using a build system such as make or cargo, you can associate its build system file
+;; with a compile function as well, by editing `smart-compile-build-system-alist'.
 ;;
 ;; To use this package, add these lines to your .emacs file:
 ;;     (require 'smart-compile)
 ;;
-;; Note that it requires emacs 21 or later.
+;; Note that it requires emacs 24 or later.
 
 ;;; Code:
 
@@ -267,8 +267,7 @@ which is defined in `smart-compile-alist'."
                   ;; Same directory returns nil for `file-name-directory'.
                   (let ((default-directory (or (file-name-directory build-system-file)
                                                default-directory)))
-                    (set (make-local-variable 'compile-command)
-                         command-string)
+                    (setq-local compile-command command-string)
                     (call-interactively 'compile)
                     (setq not-yet nil))
                 (setq smart-compile-check-build-system nil))))
@@ -290,8 +289,7 @@ which is defined in `smart-compile-alist'."
               (setq function (cdar alist))
               (if (stringp function)
                   (progn
-                    (set (make-local-variable 'compile-command)
-                         (smart-compile-string function))
+                    (setq-local compile-command (smart-compile-string function))
                     (call-interactively 'compile)
                     )
                 (if (listp function)
@@ -315,7 +313,7 @@ which is defined in `smart-compile-alist'."
         (save-restriction
           (widen)
           (if (equal "#!" (buffer-substring 1 (min 3 (point-max))))
-              (set (make-local-variable 'compile-command) name)
+              (setq-local compile-command name)
             ))
       )
 
